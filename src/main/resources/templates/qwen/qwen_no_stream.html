@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>企业AI · 智能问答</title>
+
+    <link rel="stylesheet" th:href="@{/css/element-ui.css}">
+    <script type="text/javascript" th:src="@{/js/vue.min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/element-ui.js}"></script>
+    <script type="text/javascript" th:src="@{/js/axios.min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/marked.min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/purify.min.js}"></script>
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0B1120, #1A2639);
+            color: #E5E9F0;
+        }
+
+        #app {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(18, 28, 46, 0.6);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .navbar .el-button {
+            background: transparent !important;
+            color: #3B82F6 !important;
+            border: 1px solid rgba(59, 130, 246, 0.3) !important;
+            border-radius: 30px;
+            padding: 8px 24px;
+            font-size: 14px;
+        }
+
+        .navbar .spacer {
+            flex: 1;
+        }
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: transparent;
+        }
+
+        .message-item {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: flex-start;
+            animation: messageAppear 0.3s ease;
+        }
+
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-item.ai {
+            justify-content: flex-start;
+        }
+
+        .message-item.user {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 16px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            font-size: 14px;
+        }
+
+        .message-ai {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(8px);
+            color: #E5E9F0;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, #2563EB, #3B82F6);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.3);
+        }
+
+        .message-bubble h1, .message-bubble h2, .message-bubble h3 {
+            margin-top: 14px;
+            margin-bottom: 8px;
+            color: #60A5FA;
+        }
+
+        .message-bubble p { margin: 8px 0; }
+
+        .message-bubble pre {
+            background: #0F172A;
+            color: #E5E9F0;
+            padding: 16px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            margin: 10px 0;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .message-bubble code {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95em;
+            color: #94A3B8;
+        }
+
+        .message-bubble blockquote {
+            border-left: 3px solid #3B82F6;
+            margin: 12px 0;
+            padding-left: 16px;
+            color: #94A3B8;
+            font-style: italic;
+        }
+
+        #input-area {
+            padding: 20px 24px;
+            background: rgba(18, 28, 46, 0.6);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-wrapper .el-textarea__inner {
+            background: rgba(30, 41, 59, 0.8) !important;
+            border: 1px solid rgba(59, 130, 246, 0.2) !important;
+            border-radius: 30px !important;
+            color: #E5E9F0 !important;
+            padding: 12px 24px !important;
+            font-size: 14px !important;
+            min-height: 48px !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .input-wrapper .el-textarea__inner:focus {
+            border-color: #3B82F6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+        }
+
+        .input-wrapper .el-button {
+            width: 100px;
+            height: 48px;
+            border-radius: 30px !important;
+            background: linear-gradient(135deg, #2563EB, #3B82F6) !important;
+            border: none !important;
+            color: white !important;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease !important;
+        }
+
+        .input-wrapper .el-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="navbar">
+        <el-button type="primary" plain>💬 智能问答</el-button>
+        <div class="spacer"></div>
+    </div>
+
+    <div id="messages">
+        <div v-for="(msg, index) in messages" :key="index"
+             :class="['message-item', msg.role === 'user' ? 'user' : 'ai']">
+            <div
+                    :class="['message-bubble', msg.role === 'user' ? 'message-user' : 'message-ai']"
+                    v-if="msg.type === 'text'"
+                    v-html="renderMarkdown(msg.content)">
+            </div>
+        </div>
+    </div>
+
+    <div id="input-area">
+        <div class="input-wrapper">
+            <el-input
+                    type="textarea"
+                    v-model="message"
+                    :rows="2"
+                    placeholder="输入您的问题..."
+                    @keydown.enter.native.prevent="ollamaNoStream"
+            ></el-input>
+            <el-button type="warning" icon="el-icon-message" @click="ollamaNoStream">发送</el-button>
+        </div>
+    </div>
+</div>
+
+<script>
+    new Vue({
+        el: "#app",
+
+        data() {
+            return {
+                username: "",
+                message: "",
+                messages: [
+                    {
+                        role: 'assistant',
+                        type: "text",
+                        content: "您好，我是您的企业AI助手，请问有什么可以帮您？",
+                    }
+                ]
+            }
+        },
+
+        methods: {
+            ollamaNoStream() {
+                if (this.setRegex()) {
+                    if (!this.message.trim()) return;
+
+                    this.messages.push({
+                        role: "user",
+                        type: "text",
+                        content: this.message
+                    });
+
+                    this.messages.push({
+                        role: "assistant",
+                        type: "text",
+                        content: "AI 正在思考中..."
+                    });
+
+                    const thinkingIndex = this.messages.length - 1;
+                    const userMsg = this.message.trim();
+                    this.message = "";
+
+                    axios({
+                        url: "/api/qwen/chat",
+                        method: "GET",
+                        params: { message: userMsg }
+                    }).then(res => {
+                        this.$set(this.messages, thinkingIndex, {
+                            role: "assistant",
+                            type: "text",
+                            content: res.data
+                        });
+                        this.scrollTobottom();
+                    }).catch(err => {
+                        this.$message.error("服务器错误，请稍后重试！");
+                        this.scrollTobottom();
+                    });
+                }
+            },
+
+            scrollTobottom() {
+                this.$nextTick(() => {
+                    const container = document.getElementById('messages');
+                    if (container) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                });
+            },
+
+            renderMarkdown(text) {
+                const rawHtml = marked.parse(text || '');
+                return DOMPurify.sanitize(rawHtml);
+            },
+
+            setRegex() {
+                if (localStorage.getItem("user") === null) {
+                    this.$message.warning("请登录后使用！");
+                    setTimeout(() => {
+                        window.location.href = "http://localhost:8080/pwd_login";
+                    }, 1000);
+                    return false;
+                }
+                return true;
+            },
+
+        },
+
+        mounted() {
+            this.scrollTobottom();
+            const userStr = localStorage.getItem("user");
+            const user = JSON.parse(userStr);
+            this.username = user?.userName || "企业用户";
+        }
+    });
+</script>
+
+</body>
+</html>

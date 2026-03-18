@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>智能AI系统 · 企业版</title>
+
+  <link rel="stylesheet" th:href="@{/css/element-ui.css}">
+  <!-- JavaScript -->
+  <script type="text/javascript" th:src="@{/js/vue.min.js}"></script>
+  <script type="text/javascript" th:src="@{/js/element-ui.js}"></script>
+  <script type="text/javascript" th:src="@{/js/axios.min.js}"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #0B1120 0%, #1A2639 100%);
+      min-height: 100vh;
+      color: #E5E9F0;
+    }
+
+    /* 顶部导航栏 - 商务科技风 */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(18, 28, 46, 0.85);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+      padding: 0 32px;
+      height: 72px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 100;
+    }
+
+    /* 导航按钮 - 科技感设计 */
+    .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-buttons a {
+      color: #94A3B8;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      border-radius: 8px;
+      padding: 10px 20px;
+      background: transparent;
+      display: inline-block;
+      text-align: center;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+    }
+
+    .nav-buttons a:hover {
+      color: #60A5FA;
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .nav-buttons a.active {
+      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #2563EB, #3B82F6) !important;
+      border-color: transparent;
+      box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.3);
+    }
+
+    /* 用户信息 - 毛玻璃效果 */
+    .user-info {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      padding: 6px 20px 6px 12px;
+      border-radius: 40px;
+      transition: all 0.3s ease;
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .user-info:hover {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(59, 130, 246, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .user-info img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      margin-right: 12px;
+      border: 2px solid #3B82F6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .user-info:hover img {
+      transform: scale(1.05);
+      border-color: #60A5FA;
+    }
+
+    .username {
+      font-weight: 500;
+      font-size: 14px;
+      color: #E5E9F0;
+    }
+
+    /* 下拉菜单 - 科技浮层 */
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 68px;
+      background: rgba(18, 28, 46, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(59, 130, 246, 0.1);
+      padding: 8px 0;
+      min-width: 160px;
+      z-index: 2000;
+      animation: slideDown 0.2s ease;
+      transform-origin: top right;
+    }
+
+    .dropdown-item {
+      padding: 12px 24px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #CBD5E1;
+      display: flex;
+      align-items: center;
+      transition: all 0.2s ease;
+      margin: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60A5FA;
+      transform: translateX(4px);
+    }
+
+    .dropdown-item i {
+      margin-right: 12px;
+      font-size: 16px;
+      color: #3B82F6;
+    }
+
+    /* 主内容区 */
+    .main-content {
+      padding: 32px;
+      min-height: calc(100vh - 72px);
+    }
+
+    /* iframe 容器 - 毛玻璃效果 */
+    .iframe-container {
+      width: 100%;
+      height: calc(100vh - 136px);
+      border: none;
+      border-radius: 24px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(59, 130, 246, 0.2);
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        padding: 16px;
+        height: auto;
+      }
+      .nav-buttons {
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .nav-buttons a {
+        margin: 4px;
+        padding: 8px 16px;
+        font-size: 13px;
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div id="app">
+  <!-- 顶部导航栏 -->
+  <div class="header">
+    <!-- 左侧菜单按钮 -->
+    <div class="nav-buttons">
+      <a
+              v-for="item in navItems"
+              :key="item.name"
+              :href="item.url"
+              @click.prevent="changePage(item.url)"
+              :class="{ active: currentUrl === item.url }"
+      >
+        {{ item.label }}
+      </a>
+    </div>
+
+    <!-- 右侧用户信息 -->
+    <div class="user-info" @click="toggleDropdown" ref="userRef">
+      <img src="./static/image/1.jpg" alt="头像" />
+      <span class="username">{{ username }}</span>
+      <i class="el-icon-arrow-down" style="margin-left: 6px; font-size: 14px; opacity: 0.8;"></i>
+
+      <div v-show="showDropdown" class="dropdown-menu" ref="dropdownRef">
+        <div class="dropdown-item" @click="handleCommand('profile')">
+          <i class="el-icon-user"></i> 个人中心
+        </div>
+        <div class="dropdown-item" @click="handleCommand('logout')">
+          <i class="el-icon-switch-button"></i> 退出登录
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 内容区域：用 iframe 嵌入子页面 -->
+  <div class="main-content">
+    <iframe
+            ref="pageFrame"
+            :src="currentUrl"
+            class="iframe-container"
+            frameborder="0"
+    ></iframe>
+  </div>
+</div>
+
+<script>
+  new Vue({
+    el: '#app',
+    data() {
+      return {
+        username: "",
+        showDropdown: false,
+        currentUrl: '/index.page',
+        navItems: [
+          { name: "home", label: "系统首页", url: "/index.page" },
+          { name: "detection", label: "智能问答", url: "/qwen_no_stream" },
+          { name: "realtime", label: "流式问答", url: "/qwen-stream" },
+          { name: "records", label: "记忆模型", url: "/qwen-history" },
+        ],
+      };
+    },
+    methods: {
+      changePage(url) {
+        this.currentUrl = url;
+      },
+      toggleDropdown() {
+        this.showDropdown = !this.showDropdown;
+      },
+      handleCommand(command) {
+        this.showDropdown = false;
+        if (command === "profile") {
+          this.$message.info('正在跳转到个人中心...');
+        } else if (command === "logout") {
+          this.$confirm('确定要退出当前账号吗？', '温馨提示', {
+            confirmButtonText: '确定退出',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            sessionStorage.clear();
+            localStorage.clear();
+            this.$message.info("1秒后退出登录");
+            setTimeout(() => {
+              window.location.href = "http://localhost:8080/";
+            }, 1000);
+          });
+        }
+      }
+    },
+    mounted() {
+      this.username = JSON.parse(localStorage.getItem("user")).userName
+      document.addEventListener('click', (e) => {
+        if (
+                this.showDropdown &&
+                !this.$refs.userRef.contains(e.target) &&
+                (!this.$refs.dropdownRef || !this.$refs.dropdownRef.contains(e.target))
+        ) {
+          this.showDropdown = false;
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>
